@@ -1949,6 +1949,27 @@ static bool inner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols)
                     // could be valid, it must be the start of a block.
 
                     if (valid_symbols[START_OF_PARENLESS_ARGS]) {
+                        // `{} of K => V` is an empty hash literal, never a
+                        // block, even where a block could start (for example
+                        // `value || return {} of String => Int64`). Only the
+                        // empty literal accepts `of`, so prefer it there.
+                        lexer->mark_end(lexer);
+                        advance_space_and_newline(lexer);
+                        if (lexer->lookahead == '}') {
+                            lex_advance(lexer);
+                            advance_space_and_newline(lexer);
+                            if (lexer->lookahead == 'o') {
+                                lex_advance(lexer);
+                                if (lexer->lookahead == 'f') {
+                                    lex_advance(lexer);
+                                    if (!next_char_is_identifier(lexer)) {
+                                        lexer->result_symbol = START_OF_HASH_OR_TUPLE;
+                                        return true;
+                                    }
+                                }
+                            }
+                        }
+
                         lexer->result_symbol = START_OF_BRACE_BLOCK;
                         return true;
                     }

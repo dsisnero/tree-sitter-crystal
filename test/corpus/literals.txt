@@ -2329,3 +2329,29 @@ MyHash(String, String | Int32){"foo" => "bar"}
           (literal_content))
         (string
           (literal_content))))))
+
+================================================================================
+empty hash with `of` as a modifier return value
+:language(crystal)
+================================================================================
+def fallback(value)
+  value || return {} of String => Int64
+end
+--------------------------------------------------------------------------------
+
+(expressions
+  (method_def
+    (identifier)
+    (param_list
+      (param
+        (identifier)))
+    (expressions
+      (or
+        (identifier)
+        (operator)
+        (call
+          (identifier)
+          (argument_list
+            (hash
+              (constant)
+              (constant))))))))
