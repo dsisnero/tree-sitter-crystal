@@ -9212,6 +9212,15 @@
               "name": "call"
             },
             {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "keyword_macro_call"
+              },
+              "named": true,
+              "value": "call"
+            },
+            {
               "type": "SYMBOL",
               "name": "module_def"
             },
@@ -9909,8 +9918,17 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "PATTERN",
-                "value": "[?!]"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "PATTERN",
+                    "value": "[?!]"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "="
+                  }
+                ]
               },
               {
                 "type": "BLANK"
@@ -12292,6 +12310,40 @@
         }
       ]
     },
+    "implicit_object_assign": {
+      "type": "PREC_RIGHT",
+      "value": "assignment_operator",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "lhs",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "implicit_object_call_chainable"
+              },
+              "named": true,
+              "value": "implicit_object_call"
+            }
+          },
+          {
+            "type": "STRING",
+            "value": "="
+          },
+          {
+            "type": "FIELD",
+            "name": "rhs",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_expression"
+            }
+          }
+        ]
+      }
+    },
     "assign": {
       "type": "PREC",
       "value": "assignment_operator",
@@ -13126,8 +13178,25 @@
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "STRING",
-              "value": "end"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "end"
+                },
+                {
+                  "type": "STRING",
+                  "value": "begin"
+                },
+                {
+                  "type": "STRING",
+                  "value": "else"
+                },
+                {
+                  "type": "STRING",
+                  "value": "select"
+                }
+              ]
             },
             "named": true,
             "value": "identifier"
@@ -13675,6 +13744,10 @@
               {
                 "type": "SYMBOL",
                 "name": "_implicit_object_call"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "implicit_object_assign"
               }
             ]
           }

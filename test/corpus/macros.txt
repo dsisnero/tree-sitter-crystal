@@ -1253,3 +1253,45 @@ macro var in call args
       (macro_var
         name: (identifier))
       (macro_content))))
+
+===================================================
+macro calls with keyword declaration arguments
+:language(crystal)
+===================================================
+
+class Name
+  private getter begin : Qux
+end
+
+class ASTNode
+  getter else : ASTNode?
+  property select : SelectKeyMap
+end
+
+---
+
+(expressions
+  (class_def
+    (constant)
+    (expressions
+      (visibility_modifier
+        (private)
+        (call
+          (identifier)
+          (argument_list
+            (identifier)
+            (constant))))))
+  (class_def
+    (constant)
+    (expressions
+      (call
+        (identifier)
+        (argument_list
+          (identifier)
+          (nilable_type
+            (constant))))
+      (call
+        (identifier)
+        (argument_list
+          (identifier)
+          (constant))))))

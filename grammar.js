@@ -2133,6 +2133,7 @@ module.exports = grammar({
       field('visibility', choice($.private, $.protected)),
       choice(
         $.call,
+        alias($.keyword_macro_call, $.call),
         $.module_def,
         $.class_def,
         $.struct_def,
@@ -2226,7 +2227,7 @@ module.exports = grammar({
       repeat(/\s/),
       ident_start,
       repeat(ident_part),
-      optional(/[?!]/),
+      optional(choice(/[?!]/, '=')),
     )),
 
     implicit_object_method_operator: $ => token(seq(
@@ -2645,6 +2646,13 @@ module.exports = grammar({
       ),
     ),
 
+    // Block shorthand setter assignment: `&.logger = @logger`.
+    implicit_object_assign: $ => prec.right('assignment_operator', seq(
+      field('lhs', alias($.implicit_object_call_chainable, $.implicit_object_call)),
+      '=',
+      field('rhs', $._expression),
+    )),
+
     assign: $ => {
       const lhs = field('lhs', choice(
         $.underscore,
@@ -2773,16 +2781,17 @@ module.exports = grammar({
 
     uninitialized_var: $ => seq('uninitialized', $._bare_type),
 
-    // `getter end : UInt32` is a macro call whose argument is a type
-    // declaration named after a keyword. A dedicated rule with higher
-    // precedence keeps the parser from reducing the enclosing block at `end`.
+    // `getter end : UInt32` and `property select : SelectKeyMap` are macro
+    // calls whose argument is a type declaration named after a keyword. A
+    // dedicated rule with higher precedence keeps the parser from reducing an
+    // enclosing block at `end` or misreading the keyword as a statement.
     keyword_macro_call: $ => seq(
       field('method', $.identifier),
       field('arguments', alias($._keyword_type_declaration, $.argument_list)),
     ),
 
     _keyword_type_declaration: $ => seq(
-      field('var', alias('end', $.identifier)),
+      field('var', alias(choice('end', 'begin', 'else', 'select'), $.identifier)),
       ':',
       token.immediate(/\s/),
       field('type', $._bare_type),
@@ -2884,6 +2893,7 @@ module.exports = grammar({
         choice(
           $._expression,
           $._implicit_object_call,
+          $.implicit_object_assign,
         ),
       ))
     },

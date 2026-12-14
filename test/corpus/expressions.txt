@@ -5606,3 +5606,41 @@ end
         (argument_list
           (identifier)
           (constant))))))
+
+================================================================================
+implicit object assignment call
+:language(crystal)
+================================================================================
+inner.try &.color=(color)
+@input_scanner.try(&.logger = @logger)
+@renderer.try &.syncd_updates=(true)
+--------------------------------------------------------------------------------
+
+(expressions
+  (call
+    (identifier)
+    (identifier)
+    (argument_list
+      (block_argument
+        (implicit_object_call
+          (identifier)
+          (argument_list
+            (identifier))))))
+  (call
+    (instance_var)
+    (identifier)
+    (argument_list
+      (block_argument
+        (implicit_object_assign
+          (implicit_object_call
+            (identifier))
+          (instance_var)))))
+  (call
+    (instance_var)
+    (identifier)
+    (argument_list
+      (block_argument
+        (implicit_object_call
+          (identifier)
+          (argument_list
+            (true)))))))
