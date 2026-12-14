@@ -2255,6 +2255,13 @@ module.exports = grammar({
       )
     },
 
+    // Postfix indexing after a block-shorthand call: `&.split("x")[0]?`.
+    implicit_object_index_suffix: $ => seq(
+      field('method', alias($._start_of_index_operator, $.operator)),
+      optional(field('arguments', alias($.bracket_argument_list, $.argument_list))),
+      choice(']', ']?'),
+    ),
+
     // The primary rule for implicit objects
     _implicit_object_call: $ => alias(
       choice(
@@ -2318,7 +2325,7 @@ module.exports = grammar({
 
       const do_end_block = field('block', alias($.do_end_block, $.block))
 
-      return seq(
+      return prec.right(seq(
         optional(chained_receiver),
         choice(
           prec.right(seq(method_name, optional(
@@ -2330,7 +2337,8 @@ module.exports = grammar({
           alias($.implicit_object_ivar, $.instance_var),
           alias($.implicit_object_index_operator, $.index_call),
         ),
-      )
+        repeat(alias($.implicit_object_index_suffix, $.index_call)),
+      ))
     },
 
     implicit_object_tuple: $ => seq(

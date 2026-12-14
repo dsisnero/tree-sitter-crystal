@@ -5644,3 +5644,66 @@ inner.try &.color=(color)
           (identifier)
           (argument_list
             (true)))))))
+
+================================================================================
+implicit object index calls
+:language(crystal)
+================================================================================
+filters1.try(&.pos[name])
+filters1.try(&.pos[name]?)
+body.try(&.split("x")[0]?)
+body.try(&.foo[0][1]?)
+--------------------------------------------------------------------------------
+
+(expressions
+  (call
+    (identifier)
+    (identifier)
+    (argument_list
+      (block_argument
+        (implicit_object_call
+          (identifier)
+          (index_call
+            (operator)
+            (argument_list
+              (identifier)))))))
+  (call
+    (identifier)
+    (identifier)
+    (argument_list
+      (block_argument
+        (implicit_object_call
+          (identifier)
+          (index_call
+            (operator)
+            (argument_list
+              (identifier)))))))
+  (call
+    (identifier)
+    (identifier)
+    (argument_list
+      (block_argument
+        (implicit_object_call
+          (identifier)
+          (argument_list
+            (string
+              (literal_content)))
+          (index_call
+            (operator)
+            (argument_list
+              (integer)))))))
+  (call
+    (identifier)
+    (identifier)
+    (argument_list
+      (block_argument
+        (implicit_object_call
+          (identifier)
+          (index_call
+            (operator)
+            (argument_list
+              (integer)))
+          (index_call
+            (operator)
+            (argument_list
+              (integer))))))))
