@@ -5581,3 +5581,28 @@ loc pragmas
         (literal_content))))
   (loc_pragma_location)
   (loc_pragma_location))
+
+================================================================================
+keyword as a declaration name
+:language(crystal)
+================================================================================
+class Foo
+  getter end : UInt64
+  property end : UInt64
+end
+--------------------------------------------------------------------------------
+
+(expressions
+  (class_def
+    (constant)
+    (expressions
+      (call
+        (identifier)
+        (argument_list
+          (identifier)
+          (constant)))
+      (call
+        (identifier)
+        (argument_list
+          (identifier)
+          (constant))))))

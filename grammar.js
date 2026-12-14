@@ -376,6 +376,13 @@ module.exports = grammar({
       $.call,
       $.type_declaration,
     ],
+
+    // `getter end : UInt32` reads `end` as a keyword argument name, while
+    // `begin getter end` reads it as the block terminator. Keep both paths.
+    [
+      $._expression,
+      $.keyword_macro_call,
+    ],
   ],
 
   rules: {
@@ -584,6 +591,7 @@ module.exports = grammar({
       $.class_var,
       $.macro_var,
       $.type_declaration,
+      alias($.keyword_macro_call, $.call),
 
       // Control structures
       $.while,
@@ -2764,6 +2772,21 @@ module.exports = grammar({
     },
 
     uninitialized_var: $ => seq('uninitialized', $._bare_type),
+
+    // `getter end : UInt32` is a macro call whose argument is a type
+    // declaration named after a keyword. A dedicated rule with higher
+    // precedence keeps the parser from reducing the enclosing block at `end`.
+    keyword_macro_call: $ => seq(
+      field('method', $.identifier),
+      field('arguments', alias($._keyword_type_declaration, $.argument_list)),
+    ),
+
+    _keyword_type_declaration: $ => seq(
+      field('var', alias('end', $.identifier)),
+      ':',
+      token.immediate(/\s/),
+      field('type', $._bare_type),
+    ),
 
     type_declaration: $ => {
       const variable = field('var', choice(
